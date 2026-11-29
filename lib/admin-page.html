@@ -16,6 +16,8 @@ button{padding:9px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer
 <textarea id="sent" rows="6" placeholder="اكتب الجمل، جملة في كل سطر"></textarea>
 <div class="row"><button onclick="document.getElementById('f').click()">📄 رفع ملف txt</button><input id="f" type="file" accept=".txt,text/plain" style="display:none" onchange="up(this)"></div>
 <div class="row" style="margin-top:8px">الكلمة السرية: <input id="secret" style="width:120px"></div>
+<div class="row" style="margin-top:8px">إضافة في آخر كل جملة: <input id="suffix" style="width:170px" placeholder="@رقم أو اسم أو 😀"></div>
+<div class="m">منشن (مثال @201012345678) أو اسم أو إيموجي يتحط في آخر كل جملة.</div>
 <label class="m"><input type="checkbox" id="rep" style="width:auto"> كرر الجمل بعد ما تخلص</label><br>
 <label class="m"><input type="checkbox" id="del" style="width:auto"> امسح الكلمة السرية بعد ما أكتبها</label>
 <div class="m">اكتب الكلمة السرية في أي شات (من رقمك) والبوت يبعت الجمل جملة جملة. اكتبها تاني يوقف. </div></div>
@@ -24,6 +26,8 @@ button{padding:9px 14px;border:0;border-radius:8px;font-size:15px;cursor:pointer
 <div class="m">الوقت بين كل جملة والتانية بالمللي ثانية. 1000 = ثانية. أقل من 700 ممكن يعرّض الرقم للحظر.</div></div>
 <div class="c"><b>رقم المالك</b> (اللي يقدر يشغل الكلمة السرية والأوامر)
 <input id="owner" placeholder="201012345678" inputmode="numeric"><div class="m">لو البوت مربوط على رقمك نفسه مش لازم.</div></div>
+<div class="c"><b>إلغاء الربط</b><div class="m">يفصل الرقم الحالي عشان تربط رقم تاني. بعدها اكتب الرقم الجديد واطلب كود ربط.</div>
+<button class="r" style="margin-top:6px" onclick="unlink()">إلغاء ربط الرقم</button></div>
 <div class="row"><button class="b" style="flex:1" onclick="save()">حفظ</button><button class="r" onclick="stopAll()">إيقاف الإرسال</button></div>
 <div id="msg" class="m" style="margin-top:8px"></div>
 <script>
@@ -35,9 +39,10 @@ function up(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onlo
 function sp(d){$('speed').value=Math.max(100,(+$('speed').value||1000)+d)}
 async function load(first){const s=await api('/api/state');
  $('st').textContent=s.connected?('🟢 متصل بالرقم '+s.user):(s.registered?'🟡 بيتصل...':'🔴 مش مربوط');
- if(first){$('sent').value=s.sentences.join('\n');$('secret').value=s.secret;$('speed').value=s.speedMs;$('rep').checked=s.repeat;$('del').checked=s.deleteSecret;$('owner').value=s.owner||'';cnt()}}
+ if(first){$('sent').value=s.sentences.join('\n');$('secret').value=s.secret;$('speed').value=s.speedMs;$('rep').checked=s.repeat;$('suffix').value=s.suffix||'';$('del').checked=s.deleteSecret;$('owner').value=s.owner||'';cnt()}}
 async function pair(){$('code').textContent='';const r=await api('/api/pair',{phone:$('phone').value});$('code').textContent=r.code||'';if(r.error)$('msg').textContent=r.error}
-async function save(){const r=await api('/api/save',{sentences:$('sent').value,secret:$('secret').value,speedMs:$('speed').value,repeat:$('rep').checked,deleteSecret:$('del').checked,owner:$('owner').value});$('msg').textContent=r.ok?'✅ اتحفظ':'❌ حصل خطأ';if(r.ok)$('speed').value=r.state.speedMs}
+async function save(){const r=await api('/api/save',{sentences:$('sent').value,secret:$('secret').value,speedMs:$('speed').value,repeat:$('rep').checked,suffix:$('suffix').value,deleteSecret:$('del').checked,owner:$('owner').value});$('msg').textContent=r.ok?'✅ اتحفظ':'❌ حصل خطأ';if(r.ok)$('speed').value=r.state.speedMs}
+async function unlink(){if(!confirm('تلغي ربط الرقم الحالي؟'))return;await api('/api/unlink',{});$('msg').textContent='اتفصل الرقم. استنى ثواني واطلب كود ربط للرقم الجديد.'}
 async function stopAll(){await api('/api/stop',{});$('msg').textContent='⏹ اتوقف'}
 load(true);setInterval(()=>load(false),5000);
 </script></body></html>

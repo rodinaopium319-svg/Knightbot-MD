@@ -121,6 +121,7 @@ async function startXeonBotInc() {
 
         require('./lib/arabic').wrapSock(XeonBotInc)
         global.waSock = XeonBotInc
+        global.restartBot = startXeonBotInc
 
         // Save credentials when they update
         XeonBotInc.ev.on('creds.update', saveCreds)
@@ -294,6 +295,10 @@ async function startXeonBotInc() {
             if (shouldReconnect) {
                 console.log(chalk.yellow('Reconnecting...'))
                 await delay(5000)
+                startXeonBotInc()
+            } else if (statusCode === DisconnectReason.loggedOut || statusCode === 401) {
+                // اتفصل الرقم: نبدأ من جديد عشان نقدر نربط رقم تاني من لوحة التحكم
+                await delay(2000)
                 startXeonBotInc()
             }
         }
