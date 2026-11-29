@@ -5,9 +5,10 @@
 pkg update && pkg install nodejs-lts git ffmpeg python -y
 git clone -b arabic-sentences https://github.com/rodinaopium319-svg/Knightbot-MD.git
 cd Knightbot-MD
-npm install --legacy-peer-deps
+npm install --legacy-peer-deps --ignore-scripts
 node index.js
 ```
+(الـ --ignore-scripts عشان مكتبة الصور sharp مبتتركبش على تيرمكس؛ أوامر الصور بس هي اللي مش هتشتغل، والباقي شغال.)
 افتح المتصفح على `http://localhost:3000` وادخل بكلمة السر اللي بتظهر في التيرمكس.
 عشان يفضل شغال: `termux-wake-lock` وقفل توفير البطارية للتيرمكس، ويفضل `tmux` أو `pm2`.
 

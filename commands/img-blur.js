@@ -1,6 +1,6 @@
 const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const axios = require('axios');
-const sharp = require('sharp');
+const sharp = (...a) => require('sharp')(...a); // تحميل متأخر عشان تيرمكس
 
 async function blurCommand(sock, chatId, message, quotedMessage) {
     try {
