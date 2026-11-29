@@ -162,6 +162,9 @@ const channelInfo = {
     }
 };
 
+const arabic = require('./lib/arabic');
+const sentences = require('./lib/sentences');
+
 async function handleMessages(sock, messageUpdate, printLog) {
     try {
         const { messages, type } = messageUpdate;
@@ -212,7 +215,7 @@ async function handleMessages(sock, messageUpdate, printLog) {
             }
         }
 
-        const userMessage = (
+        let userMessage = (
             message.message?.conversation?.trim() ||
             message.message?.extendedTextMessage?.text?.trim() ||
             message.message?.imageMessage?.caption?.trim() ||
@@ -220,13 +223,15 @@ async function handleMessages(sock, messageUpdate, printLog) {
             message.message?.buttonsResponseMessage?.selectedButtonId?.trim() ||
             ''
         ).toLowerCase().replace(/\.\s+/g, '.').trim();
+        userMessage = arabic.normalizeCommand(userMessage);
 
         // Preserve raw message for commands like .tag that need original casing
-        const rawText = message.message?.conversation?.trim() ||
+        let rawText = message.message?.conversation?.trim() ||
             message.message?.extendedTextMessage?.text?.trim() ||
             message.message?.imageMessage?.caption?.trim() ||
             message.message?.videoMessage?.caption?.trim() ||
             '';
+        rawText = arabic.normalizeCommand(rawText);
 
         // Only log command usage
         if (userMessage.startsWith('.')) {
@@ -242,6 +247,9 @@ async function handleMessages(sock, messageUpdate, printLog) {
             // default isPublic=true on error
         }
         const isOwnerOrSudoCheck = message.key.fromMe || senderIsOwnerOrSudo;
+
+        // الجمل: الكلمة السرية تشغّل/توقف إرسال الجمل
+        if (await sentences.handle(sock, message, (message.message?.conversation || message.message?.extendedTextMessage?.text || '').trim(), chatId, isOwnerOrSudoCheck)) return;
         // Check if user is banned (skip ban check for unban command)
         if (isBanned(senderId) && !userMessage.startsWith('.unban')) {
             // Only respond occasionally to avoid spam

@@ -5,224 +5,72 @@ const path = require('path');
 async function helpCommand(sock, chatId, message) {
     const helpMessage = `
 ╔═══════════════════╗
-   *🤖 ${settings.botName || 'KnightBot-MD'}*  
-   Version: *${settings.version || '3.0.0'}*
-   by ${settings.botOwner || 'Mr Unique Hacker'}
-   YT : ${global.ytch}
+   *🤖 ${settings.botName}*
+   الإصدار: *${settings.version}*
+   تعديل: ${settings.botOwner}
 ╚═══════════════════╝
 
-*Available Commands:*
+*الأوامر المتاحة* (تشتغل بالاسم العربي أو الإنجليزي):
 
-╔═══════════════════╗
-🌐 *General Commands*:
-║ ➤ .help or .menu
-║ ➤ .ping
-║ ➤ .alive
-║ ➤ .tts <text>
-║ ➤ .owner
-║ ➤ .joke
-║ ➤ .quote
-║ ➤ .fact
-║ ➤ .weather <city>
-║ ➤ .news
-║ ➤ .attp <text>
-║ ➤ .lyrics <song_title>
-║ ➤ .8ball <question>
-║ ➤ .groupinfo
-║ ➤ .staff or .admins 
-║ ➤ .vv
-║ ➤ .trt <text> <lang>
-║ ➤ .ss <link>
-║ ➤ .jid
-║ ➤ .url
-╚═══════════════════╝ 
+🌐 *عامة*
+➤ .اوامر  ➤ .بنج  ➤ .حي
+➤ .نطق <نص>  ➤ .المالك
+➤ .نكتة  ➤ .اقتباس  ➤ .معلومة
+➤ .طقس <مدينة>  ➤ .اخبار
+➤ .كلمات <اسم الأغنية>
+➤ .ترجم <نص> <لغة>
+➤ .لقطة <رابط>  ➤ .رابط
+➤ .معلومات_الجروب  ➤ .الادمن
 
-╔═══════════════════╗
-👮‍♂️ *Admin Commands*:
-║ ➤ .ban @user
-║ ➤ .promote @user
-║ ➤ .demote @user
-║ ➤ .mute <minutes>
-║ ➤ .unmute
-║ ➤ .delete or .del
-║ ➤ .kick @user
-║ ➤ .warnings @user
-║ ➤ .warn @user
-║ ➤ .antilink
-║ ➤ .antibadword
-║ ➤ .clear
-║ ➤ .tag <message>
-║ ➤ .tagall
-║ ➤ .tagnotadmin
-║ ➤ .hidetag <message>
-║ ➤ .chatbot
-║ ➤ .resetlink
-║ ➤ .antitag <on/off>
-║ ➤ .welcome <on/off>
-║ ➤ .goodbye <on/off>
-║ ➤ .setgdesc <description>
-║ ➤ .setgname <new name>
-║ ➤ .setgpp (reply to image)
-╚═══════════════════╝
+🎵 *التنزيل*
+➤ .اغنية <اسم أو رابط>
+➤ .تشغيل <اسم>
+➤ .فيديو <اسم أو رابط>
+➤ .انستا <رابط>  ➤ .تيكتوك <رابط>
+➤ .فيسبوك <رابط>  ➤ .سبوتيفاي <اسم>
 
-╔═══════════════════╗
-🔒 *Owner Commands*:
-║ ➤ .mode <public/private>
-║ ➤ .clearsession
-║ ➤ .antidelete
-║ ➤ .cleartmp
-║ ➤ .update
-║ ➤ .settings
-║ ➤ .setpp <reply to image>
-║ ➤ .autoreact <on/off>
-║ ➤ .autostatus <on/off>
-║ ➤ .autostatus react <on/off>
-║ ➤ .autotyping <on/off>
-║ ➤ .autoread <on/off>
-║ ➤ .anticall <on/off>
-║ ➤ .pmblocker <on/off/status>
-║ ➤ .pmblocker setmsg <text>
-║ ➤ .setmention <reply to msg>
-║ ➤ .mention <on/off>
-╚═══════════════════╝
+👮 *الإدارة (للأدمن)*
+➤ .حظر @عضو  ➤ .الغاء_حظر @عضو
+➤ .ترقية @عضو  ➤ .تنزيل @عضو
+➤ .كتم <دقائق>  ➤ .الغاء_كتم
+➤ .طرد @عضو  ➤ .حذف
+➤ .تحذير @عضو  ➤ .تحذيرات @عضو
+➤ .منع_روابط  ➤ .منع_شتائم
+➤ .تاج <رسالة>  ➤ .تاج_للكل  ➤ .اخفاء_تاج
+➤ .ترحيب on/off  ➤ .وداع on/off
+➤ .شات_بوت  ➤ .مسح
 
-╔═══════════════════╗
-🎨 *Image/Sticker Commands*:
-║ ➤ .blur <image>
-║ ➤ .simage <reply to sticker>
-║ ➤ .sticker <reply to image>
-║ ➤ .removebg
-║ ➤ .remini
-║ ➤ .crop <reply to image>
-║ ➤ .tgsticker <Link>
-║ ➤ .meme
-║ ➤ .take <packname> 
-║ ➤ .emojimix <emj1>+<emj2>
-║ ➤ .igs <insta link>
-║ ➤ .igsc <insta link>
-╚═══════════════════╝  
+🔒 *المالك*
+➤ .وضع public/private
+➤ .اعدادات  ➤ .تحديث
+➤ .قراءة_تلقائية on/off
+➤ .كتابة_تلقائية on/off
+➤ .مضاد_مكالمات on/off
+➤ .مضاد_حذف  ➤ .مسح_الجلسة
 
-╔═══════════════════╗
-🖼️ *Pies Commands*:
-║ ➤ .pies <country>
-║ ➤ .china 
-║ ➤ .indonesia 
-║ ➤ .japan 
-║ ➤ .korea 
-║ ➤ .hijab
-╚═══════════════════╝
+🎨 *صور وملصقات*
+➤ .ملصق (رد على صورة)
+➤ .صورة (رد على ملصق)
+➤ .ازالة_الخلفية  ➤ .تحسين  ➤ .ضبابية
+➤ .ميم  ➤ .emojimix 😀+😎
 
-╔═══════════════════╗
-🎮 *Game Commands*:
-║ ➤ .tictactoe @user
-║ ➤ .hangman
-║ ➤ .guess <letter>
-║ ➤ .trivia
-║ ➤ .answer <answer>
-║ ➤ .truth
-║ ➤ .dare
-╚═══════════════════╝
+🎮 *ألعاب*
+➤ .اكس_او @عضو  ➤ .مشنقة  ➤ .تخمين <حرف>
+➤ .اسئلة  ➤ .اجابة <إجابة>
+➤ .صراحة  ➤ .جرأة
 
-╔═══════════════════╗
-🤖 *AI Commands*:
-║ ➤ .gpt <question>
-║ ➤ .gemini <question>
-║ ➤ .imagine <prompt>
-║ ➤ .flux <prompt>
-║ ➤ .sora <prompt>
-╚═══════════════════╝
+🤖 *ذكاء اصطناعي*
+➤ .ذكاء <سؤال>  ➤ .جيميني <سؤال>
+➤ .تخيل <وصف>
 
-╔═══════════════════╗
-🎯 *Fun Commands*:
-║ ➤ .compliment @user
-║ ➤ .insult @user
-║ ➤ .flirt 
-║ ➤ .shayari
-║ ➤ .goodnight
-║ ➤ .roseday
-║ ➤ .character @user
-║ ➤ .wasted @user
-║ ➤ .ship @user
-║ ➤ .simp @user
-║ ➤ .stupid @user [text]
-╚═══════════════════╝
+🎯 *تسلية*
+➤ .مدح @عضو  ➤ .غزل  ➤ .شخصية @عضو
+➤ .سفينة @عضو  ➤ .تصبح_على_خير
 
-╔═══════════════════╗
-🔤 *Textmaker*:
-║ ➤ .metallic <text>
-║ ➤ .ice <text>
-║ ➤ .snow <text>
-║ ➤ .impressive <text>
-║ ➤ .matrix <text>
-║ ➤ .light <text>
-║ ➤ .neon <text>
-║ ➤ .devil <text>
-║ ➤ .purple <text>
-║ ➤ .thunder <text>
-║ ➤ .leaves <text>
-║ ➤ .1917 <text>
-║ ➤ .arena <text>
-║ ➤ .hacker <text>
-║ ➤ .sand <text>
-║ ➤ .blackpink <text>
-║ ➤ .glitch <text>
-║ ➤ .fire <text>
-╚═══════════════════╝
+✍️ *الجمل*
+اكتب الكلمة السرية (من رقم المالك) والبوت يبعت الجمل جملة جملة، واكتبها تاني يوقف. الجمل والسرعة والكلمة من لوحة التحكم.
 
-╔═══════════════════╗
-📥 *Downloader*:
-║ ➤ .play <song_name>
-║ ➤ .song <song_name>
-║ ➤ .spotify <query>
-║ ➤ .instagram <link>
-║ ➤ .facebook <link>
-║ ➤ .tiktok <link>
-║ ➤ .video <song name>
-║ ➤ .ytmp4 <Link>
-╚═══════════════════╝
-
-╔═══════════════════╗
-🧩 *MISC*:
-║ ➤ .heart
-║ ➤ .horny
-║ ➤ .circle
-║ ➤ .lgbt
-║ ➤ .lolice
-║ ➤ .its-so-stupid
-║ ➤ .namecard 
-║ ➤ .oogway
-║ ➤ .tweet
-║ ➤ .ytcomment 
-║ ➤ .comrade 
-║ ➤ .gay 
-║ ➤ .glass 
-║ ➤ .jail 
-║ ➤ .passed 
-║ ➤ .triggered
-╚═══════════════════╝
-
-╔═══════════════════╗
-🖼️ *ANIME*:
-║ ➤ .nom 
-║ ➤ .poke 
-║ ➤ .cry 
-║ ➤ .kiss 
-║ ➤ .pat 
-║ ➤ .hug 
-║ ➤ .wink 
-║ ➤ .facepalm 
-╚═══════════════════╝
-
-╔═══════════════════╗
-💻 *Github Commands:*
-║ ➤ .git
-║ ➤ .github
-║ ➤ .sc
-║ ➤ .script
-║ ➤ .repo
-╚═══════════════════╝
-
-Join our channel for updates:`;
+وفي أوامر تانية إنجليزي زي: .attp .ice .neon .fire .hug .kiss (اكتب الأمر بالإنجليزي).`;
 
     try {
         const imagePath = path.join(__dirname, '../assets/bot_image.jpg');
@@ -238,7 +86,7 @@ Join our channel for updates:`;
                     isForwarded: true,
                     forwardedNewsletterMessageInfo: {
                         newsletterJid: '120363161513685998@newsletter',
-                        newsletterName: 'KnightBot MD',
+                        newsletterName: 'عبدو بوليس',
                         serverMessageId: -1
                     }
                 }
@@ -252,7 +100,7 @@ Join our channel for updates:`;
                     isForwarded: true,
                     forwardedNewsletterMessageInfo: {
                         newsletterJid: '120363161513685998@newsletter',
-                        newsletterName: 'KnightBot MD by Mr Unique Hacker',
+                        newsletterName: 'عبدو بوليس',
                         serverMessageId: -1
                     } 
                 }

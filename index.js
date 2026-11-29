@@ -99,7 +99,7 @@ async function startXeonBotInc() {
         const XeonBotInc = makeWASocket({
             version,
             logger: pino({ level: 'silent' }),
-            printQRInTerminal: !pairingCode,
+            printQRInTerminal: false,
             browser: ["Ubuntu", "Chrome", "20.0.04"],
             auth: {
                 creds: state.creds,
@@ -118,6 +118,9 @@ async function startXeonBotInc() {
             connectTimeoutMs: 60000,
             keepAliveIntervalMs: 10000,
         })
+
+        require('./lib/arabic').wrapSock(XeonBotInc)
+        global.waSock = XeonBotInc
 
         // Save credentials when they update
         XeonBotInc.ev.on('creds.update', saveCreds)
@@ -155,7 +158,7 @@ async function startXeonBotInc() {
                 // Only try to send error message if we have a valid chatId
                 if (mek.key && mek.key.remoteJid) {
                     await XeonBotInc.sendMessage(mek.key.remoteJid, {
-                        text: '❌ An error occurred while processing your message.',
+                        text: '❌ حصل خطأ أثناء معالجة رسالتك.',
                         contextInfo: {
                             forwardingScore: 1,
                             isForwarded: true,
@@ -211,38 +214,20 @@ async function startXeonBotInc() {
 
     XeonBotInc.serializeM = (m) => smsg(XeonBotInc, m, store)
 
-    // Handle pairing code
-    if (pairingCode && !XeonBotInc.authState.creds.registered) {
-        if (useMobile) throw new Error('Cannot use pairing code with mobile api')
-
-        let phoneNumber
-        if (!!global.phoneNumber) {
-            phoneNumber = global.phoneNumber
-        } else {
-            phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number 😍\nFormat: 6281376552730 (without + or spaces) : `)))
-        }
-
-        // Clean the phone number - remove any non-digit characters
-        phoneNumber = phoneNumber.replace(/[^0-9]/g, '')
-
-        // Validate the phone number using awesome-phonenumber
-        const pn = require('awesome-phonenumber');
-        if (!pn('+' + phoneNumber).isValid()) {
-            console.log(chalk.red('Invalid phone number. Please enter your full international number (e.g., 15551234567 for US, 447911123456 for UK, etc.) without + or spaces.'));
-            process.exit(1);
-        }
-
+    // الربط بكود: من لوحة التحكم (/api/pair) أو تلقائي لو PAIR_NUMBER متحدد في .env
+    if (!XeonBotInc.authState.creds.registered && process.env.PAIR_NUMBER) {
+        const num = process.env.PAIR_NUMBER.replace(/[^0-9]/g, '')
         setTimeout(async () => {
             try {
-                let code = await XeonBotInc.requestPairingCode(phoneNumber)
+                let code = await XeonBotInc.requestPairingCode(num)
                 code = code?.match(/.{1,4}/g)?.join("-") || code
-                console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)))
-                console.log(chalk.yellow(`\nPlease enter this code in your WhatsApp app:\n1. Open WhatsApp\n2. Go to Settings > Linked Devices\n3. Tap "Link a Device"\n4. Enter the code shown above`))
+                console.log(chalk.black(chalk.bgGreen(`كود الربط: `)), chalk.white(code))
             } catch (error) {
-                console.error('Error requesting pairing code:', error)
-                console.log(chalk.red('Failed to get pairing code. Please check your phone number and try again.'))
+                console.error('فشل طلب كود الربط:', error)
             }
         }, 3000)
+    } else if (!XeonBotInc.authState.creds.registered) {
+        console.log(chalk.yellow('📱 البوت مش مربوط. افتح لوحة التحكم واطلب كود الربط.'))
     }
 
     // Connection handling
@@ -264,7 +249,7 @@ async function startXeonBotInc() {
             try {
                 const botNumber = XeonBotInc.user.id.split(':')[0] + '@s.whatsapp.net';
                 await XeonBotInc.sendMessage(botNumber, {
-                    text: `🤖 Bot Connected Successfully!\n\n⏰ Time: ${new Date().toLocaleString()}\n✅ Status: Online and Ready!\n\n✅Make sure to join below channel`,
+                    text: `🤖 البوت اتصل بنجاح!\n\n⏰ الوقت: ${new Date().toLocaleString('ar-EG')}\n✅ الحالة: شغال وجاهز\n\nاكتب .اوامر عشان تشوف الأوامر`,
                     contextInfo: {
                         forwardingScore: 1,
                         isForwarded: true,
@@ -340,7 +325,7 @@ async function startXeonBotInc() {
                     if (!antiCallNotified.has(callerJid)) {
                         antiCallNotified.add(callerJid);
                         setTimeout(() => antiCallNotified.delete(callerJid), 60000);
-                        await XeonBotInc.sendMessage(callerJid, { text: '📵 Anticall is enabled. Your call was rejected and you will be blocked.' });
+                        await XeonBotInc.sendMessage(callerJid, { text: '📵 مضاد المكالمات شغال. المكالمة اترفضت وهتتحظر.' });
                     }
                 } catch {}
                 // Then: block after a short delay to ensure rejection and message are processed
@@ -379,6 +364,8 @@ async function startXeonBotInc() {
     }
 }
 
+
+require('./lib/admin').start(() => global.waSock)
 
 // Start the bot with error handling
 startXeonBotInc().catch(error => {
